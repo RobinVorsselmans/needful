@@ -6,7 +6,7 @@ from nicegui import ui
 
 from needful.alternatives.examples import EXAMPLE_ALTERNATIVES
 from needful.calc.advice import best, decide
-from needful.calc.cost import cost_per_use
+from needful.calc.cost import Cost, cost_per_use
 from needful.calc.format import euro, km
 from needful.calc.score import durability_score
 from needful.ui.components import button, logo, screen
@@ -35,7 +35,15 @@ def advies() -> None:
     a = load_answers()
     log.debug("antwoorden: %s", a)
     score = durability_score(a.lifespan, a.repairable, a.recyclable, a.review)
-    advice = decide(a.need, a.price, a.total_uses, EXAMPLE_ALTERNATIVES, score)
+    advice = decide(
+        a.need,
+        buy=Cost(once=a.price),
+        uses_per_year=a.uses_per_year,
+        years=a.years,
+        alternatives=EXAMPLE_ALTERNATIVES,
+        score=score,
+    )
+    period = (a.uses_per_year, a.years)
     # calc/ logt zelf niet; het geeft zijn redenering terug en wij loggen die hier
     for check in advice.checks:
         log.debug("regel %s: %s (%s)", check.rule, check.matched, check.why)
@@ -53,15 +61,15 @@ def advies() -> None:
         with ui.column().classes("w-full gap-2 nf-card-dark"):
             compare_row("Kopen", f"{euro(cost_per_use(a.price, a.uses_per_year, a.years))} /keer")
             # "if x := ...": maak x aan en ga verder als het iets is (geen None)
-            if rent := best(EXAMPLE_ALTERNATIVES, "huren"):
-                compare_row("Huren", f"{euro(rent.price)} /dag")
-            if second := best(EXAMPLE_ALTERNATIVES, "tweedehands"):
-                per_use = cost_per_use(second.price, a.uses_per_year, a.years)
+            if rent := best(EXAMPLE_ALTERNATIVES, "huren", *period):
+                compare_row("Huren", f"{euro(rent.cost.per_use)} /dag")
+            if second := best(EXAMPLE_ALTERNATIVES, "tweedehands", *period):
+                per_use = cost_per_use(second.cost.total(*period), *period)
                 compare_row("Tweedehands", f"{euro(per_use)} /keer")
-            if lend := best(EXAMPLE_ALTERNATIVES, "lenen"):
+            if lend := best(EXAMPLE_ALTERNATIVES, "lenen", *period):
                 compare_row(
                     f"Lenen · {lend.name}, {km(lend.distance_km)}",
-                    euro(lend.price),
+                    euro(lend.cost.total(*period)),
                     win=advice.outcome == "lenen",
                 )
 
