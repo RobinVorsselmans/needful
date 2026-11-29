@@ -19,12 +19,29 @@ URL = "https://openrouter.ai/api/v1/chat/completions"
 TIMEOUT_S = 30
 
 
+def reported_error(data: Any) -> Any:
+    """Wat OpenRouter zelf als fout meegeeft ({"error": {...}}), of None."""
+    return data.get("error") if isinstance(data, dict) else None
+
+
 def parse_answer[T: BaseModel](data: dict[str, Any], answer: type[T]) -> T | None:
     """Haal de JSON uit het antwoord van OpenRouter en controleer ze met het Pydantic-model."""
     try:
         return answer.model_validate_json(data["choices"][0]["message"]["content"])
     except (KeyError, IndexError, TypeError, ValidationError) as error:
-        log.warning("ongeldig antwoord van het LLM: %s", error)
+        log.warning(
+            "ongeldig antwoord van het LLM: %r, fout van OpenRouter: %s",
+            error,
+            reported_error(data),
+        )
+        return None
+
+
+def safe_json(response: httpx.Response) -> Any:
+    """De JSON van een antwoord, of None als het geen JSON is (bv. een HTML-foutpagina)."""
+    try:
+        return response.json()
+    except ValueError:
         return None
 
 
@@ -57,10 +74,17 @@ async def ask[T: BaseModel](system: str, prompt: str, answer: type[T]) -> T | No
     try:
         async with httpx.AsyncClient(timeout=TIMEOUT_S) as client:
             response = await client.post(URL, json=body, headers=headers)
-            response.raise_for_status()
+            if response.is_error:
+                log.warning(
+                    "LLM-vraag mislukt (%s): HTTP %s, fout van OpenRouter: %s",
+                    settings.openrouter_model,
+                    response.status_code,
+                    reported_error(safe_json(response)),
+                )
+                return None
             data = response.json()
     except (httpx.HTTPError, ValueError) as error:
-        log.warning("LLM-vraag mislukt (%s): %s", settings.openrouter_model, error)
+        log.warning("LLM-vraag mislukt (%s): %r", settings.openrouter_model, error)
         return None
     # usage = tokens en kost: de basis voor de admin-module later
     log.info(

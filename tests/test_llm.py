@@ -106,3 +106,16 @@ async def test_timeout_gives_none(server):
 async def test_response_that_is_no_json_gives_none(server):
     server.reply = httpx.Response(200, text="<html>onderhoud</html>")
     assert await llm.ask("systeem", "vraag", Answer) is None
+
+
+def test_error_from_openrouter_is_logged(caplog):
+    # OpenRouter geeft soms 200 met enkel een foutmelding: log die, niet enkel KeyError('choices')
+    data = {"error": {"code": 429, "message": "Rate limit exceeded"}}
+    assert llm.parse_answer(data, Answer) is None
+    assert "Rate limit exceeded" in caplog.text
+
+
+async def test_error_body_of_a_failed_request_is_logged(server, caplog):
+    server.reply = httpx.Response(502, json={"error": {"message": "at capacity"}})
+    assert await llm.ask("systeem", "vraag", Answer) is None
+    assert "at capacity" in caplog.text
