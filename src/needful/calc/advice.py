@@ -6,6 +6,7 @@ De regels worden in volgorde gecontroleerd; de eerste die past, wint.
 from dataclasses import dataclass
 from typing import Literal
 
+from needful.calc.cost import Cost, total_uses
 from needful.calc.format import euro, km
 
 Need = Literal["concreet", "handig", "impuls", "kapot"]
@@ -21,7 +22,9 @@ class Alternative:
     name: str
     kind: Kind
     distance_km: float
-    price: float  # lenen=0, huren=per dag, tweedehands=eenmalig
+    # alles wat het kost over de gebruiksduur, ook stroom en onderhoud als die erbij horen:
+    # dezelfde getallen als in de vergelijking op het scherm
+    cost: Cost
 
 
 @dataclass(frozen=True)
@@ -36,27 +39,44 @@ class Advice:
     outcome: Outcome
     headline: str
     reason: str
-    savings: float  # bespaarde euro's t.o.v. nieuw kopen
+    savings: float  # bespaarde euro's t.o.v. kopen, extra kosten inbegrepen
     checks: list[RuleCheck]
 
 
-def best(alternatives: list[Alternative], kind: Kind) -> Alternative | None:
-    """Goedkoopste alternatief van deze soort; bij gelijke prijs het dichtstbijzijnde."""
+def best(
+    alternatives: list[Alternative], kind: Kind, uses_per_year: int, years: int
+) -> Alternative | None:
+    """Goedkoopste alternatief van deze soort over de gebruiksduur; bij gelijke prijs het
+    dichtstbijzijnde."""
     options = [alternative for alternative in alternatives if alternative.kind == kind]
     return min(
-        options, key=lambda alternative: (alternative.price, alternative.distance_km), default=None
+        options,
+        key=lambda alternative: (
+            alternative.cost.total(uses_per_year, years),
+            alternative.distance_km,
+        ),
+        default=None,
     )
 
 
 def decide(
     need: Need,
-    price: float,
-    total_uses: int,
+    *,
+    buy: Cost,
+    uses_per_year: int,
+    years: int,
     alternatives: list[Alternative],
     score: int,
 ) -> Advice:
+    """Kopen en de alternatieven worden vergeleken op wat ze kosten over de hele gebruiksduur:
+    bij kopen de aankoopprijs plus de extra kosten. Savings is wat je bespaart tegenover dat."""
     checks: list[RuleCheck] = []
-    rarely = total_uses <= OWN_FROM_USES
+    uses = total_uses(uses_per_year, years)
+    rarely = uses <= OWN_FROM_USES
+    buy_total = buy.total(uses_per_year, years)
+
+    def total(alternative: Alternative) -> float:
+        return alternative.cost.total(uses_per_year, years)
 
     # 1 - impulsaankoop -> laten
     impulse = need == "impuls"
@@ -67,66 +87,66 @@ def decide(
             "Laat het even liggen.",
             "Je wilt het vooral, je hebt het niet echt nodig. "
             "Wacht een maand en kijk of je het dan nog wilt.",
-            price,
+            buy_total,
             checks,
         )
 
     # 2 gratis lenen dichtbij, en je gebruikt het weinig -> lenen
-    lend = best(alternatives, "lenen")
-    free_nearby = lend is not None and lend.price == 0 and lend.distance_km <= LEND_MAX_KM
+    lend = best(alternatives, "lenen", uses_per_year, years)
+    free_nearby = lend is not None and total(lend) == 0 and lend.distance_km <= LEND_MAX_KM
     checks.append(
         RuleCheck(
             "lenen",
             free_nearby and rarely,
             f"gratis lenen binnen {km(LEND_MAX_KM)}: {free_nearby}, "
-            f"{total_uses} keer <= {OWN_FROM_USES}: {rarely}",
+            f"{uses} keer <= {OWN_FROM_USES}: {rarely}",
         )
     )
     if free_nearby and rarely:
         return Advice(
             "lenen",
             "Lenen is de slimste keuze.",
-            f"Je gebruikt het {total_uses} keer. "
+            f"Je gebruikt het {uses} keer. "
             f"{lend.name} leent het gratis uit op {km(lend.distance_km)}.",
-            price,
+            buy_total,
             checks,
         )
 
-    # 3 huren is goedkoper dan nieuw kopen -> huren
-    rent = best(alternatives, "huren")
-    rent_total = rent.price * total_uses if rent else None
-    cheaper_to_rent = rent_total is not None and rent_total < price
+    # 3 huren is goedkoper dan kopen -> huren
+    rent = best(alternatives, "huren", uses_per_year, years)
+    rent_total = total(rent) if rent else None
+    cheaper_to_rent = rent_total is not None and rent_total < buy_total
     checks.append(
-        RuleCheck("huren", cheaper_to_rent, f"huren in totaal {rent_total} vs nieuw {price}")
+        RuleCheck("huren", cheaper_to_rent, f"huren in totaal {rent_total} vs kopen {buy_total}")
     )
     if cheaper_to_rent:
         return Advice(
             "huren",
             "Huren is de slimste keuze.",
-            f"{total_uses} keer huren bij {rent.name} kost {euro(rent_total)}, "
-            f"minder dan {euro(price)} nieuw.",
-            price - rent_total,
+            f"{uses} keer huren bij {rent.name} kost {euro(rent_total)}. "
+            f"Zelf kopen kost {euro(buy_total)}.",
+            round(buy_total - rent_total, 2),
             checks,
         )
 
     # 4 tweedehands is goedkoper en je gebruikt het niet vaak -> kopen en doorverkopen
-    second = best(alternatives, "tweedehands")
-    cheaper_second = second is not None and second.price < price
+    second = best(alternatives, "tweedehands", uses_per_year, years)
+    second_total = total(second) if second else None
+    cheaper_second = second_total is not None and second_total < buy_total
     checks.append(
         RuleCheck(
             "tweedehands",
             cheaper_second and rarely,
-            f"tweedehands goedkoper: {cheaper_second}, "
-            f"{total_uses} keer <= {OWN_FROM_USES}: {rarely}",
+            f"tweedehands goedkoper: {cheaper_second}, {uses} keer <= {OWN_FROM_USES}: {rarely}",
         )
     )
     if cheaper_second and rarely:
         return Advice(
             "kopen & doorverkopen",
             "Koop tweedehands, verkoop later door.",
-            f"Je gebruikt het {total_uses} keer. Tweedehands kost het {euro(second.price)} "
+            f"Je gebruikt het {uses} keer. Tweedehands kost het {euro(second_total)} "
             "en je kunt het daarna weer verkopen.",
-            price - second.price,
+            round(buy_total - second_total, 2),
             checks,
         )
 
@@ -135,7 +155,7 @@ def decide(
     return Advice(
         "bewust kopen",
         "Kopen kan, maar kies bewust.",
-        f"Je gebruikt het {total_uses} keer en de duurzaamheidsscore is {score}/100. "
+        f"Je gebruikt het {uses} keer en de duurzaamheidsscore is {score}/100. "
         "Kies een model dat je kunt laten herstellen.",
         0,
         checks,
