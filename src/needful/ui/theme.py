@@ -33,7 +33,6 @@ SUN_HOVER = "#FFD666"
 PAPER = GROUND  # weg in PR advies
 YELLOW = SUN  # weg in PR start/advies
 MUTED = SOFT
-GOLD = SUN_DEEP  # weg in deze PR zodra logo() geen puntje meer heeft
 TIP = SUN_TINT
 FAINT = DASH
 MINT = GREEN
