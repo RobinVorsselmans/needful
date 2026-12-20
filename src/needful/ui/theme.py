@@ -183,7 +183,7 @@ body { font: 500 17px/1.4 var(--nf-font); color: var(--nf-ink); -webkit-font-smo
 .nf-seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; width: 100%; box-shadow: none; }
 .nf-seg .q-btn {
   min-height: 48px; border: 2px solid var(--nf-line) !important; border-radius: 999px !important;
-  background: none; color: var(--nf-ink); font-size: 17px; font-weight: 600;
+  background: none; color: var(--nf-ink) !important; font-size: 17px; font-weight: 600;
   transition: background-color .18s var(--nf-ease), border-color .18s var(--nf-ease);
 }
 .nf-seg .q-btn .q-btn__content { gap: 8px; flex-wrap: nowrap; }
