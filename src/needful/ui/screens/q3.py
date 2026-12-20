@@ -14,7 +14,9 @@ SPOTS = [(16, 22), (64, 58), (28, 74), (80, 20)]
 
 def price_text(alt: Alternative) -> str:
     """€0, €60 of €25/dag: huren is per dag, de rest eenmalig."""
-    return euro(alt.price) + ("/dag" if alt.kind == "huren" else "")
+    if alt.kind == "huren":
+        return f"{euro(alt.cost.per_use)}/dag"
+    return euro(alt.cost.once)
 
 
 def map_placeholder() -> None:
