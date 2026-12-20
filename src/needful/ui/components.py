@@ -22,9 +22,8 @@ def screen(name: str, background: str = GROUND) -> ui.column:
     return ui.column().classes("nf-frame")
 
 
-def logo(dot: str | None = None) -> None:
-    """Enkel de naam: 'needful' ligt vast, het puntje niet.
-    dot wordt genegeerd; weg zodra start en advies omgezet zijn."""
+def logo() -> None:
+    """Enkel de naam: 'needful' ligt vast, het puntje niet."""
     ui.label("needful").classes("nf-brand")
 
 
@@ -74,7 +73,7 @@ def sticker(
 
 
 def button(text: str, on_click: Callable[[], None], style: str = "nf-dark") -> ui.button:
-    """Knop in de huisstijl. style: nf-dark, nf-yellow of nf-choice."""
+    """Knop in de huisstijl. style: nf-dark, nf-yellow of nf-btn-ghost."""
     return (
         ui.button(text, on_click=on_click, color=None)
         .props("unelevated no-caps")

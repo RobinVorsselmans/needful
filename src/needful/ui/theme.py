@@ -29,13 +29,6 @@ PINK, PINK_TINT, PINK_DEEP = "#FF6FA5", "#FFEAF2", "#C2336B"  # tweedehands
 SUN, SUN_TINT, SUN_DEEP = "#FFC83D", "#FFF6DA", "#9C6E00"  # jouw keuze, de stap
 SUN_HOVER = "#FFD666"
 
-# Oude namen: blijven tot hun scherm omgezet is (zie de spec)
-PAPER = GROUND  # weg in PR advies
-YELLOW = SUN  # weg in PR start/advies
-MUTED = SOFT
-TIP = SUN_TINT
-MINT = GREEN
-ROSE = PINK
 
 FONT_FACES = """
 @font-face { font-family: Gabarito; font-weight: 500 800; font-display: swap;
@@ -193,18 +186,37 @@ body { font: 500 17px/1.4 var(--nf-font); color: var(--nf-ink); -webkit-font-smo
 .nf-score { display: flex; align-items: center; gap: 16px; }
 .nf-score .nf-sticker { --d: 92px; --r: -6deg; font-size: var(--nf-hand-l); }
 .nf-score-note { font-size: 17px; color: var(--nf-soft); }
+/* Advies: de grote sticker draagt de kleur van de uitkomst */
+.nf-meta { font-size: 15px; color: var(--nf-soft); }
+.nf-saving { display: flex; align-items: center; }
+.nf-sticker-big { --d: 164px; --r: -6deg; font-size: var(--nf-hand-xl); }
+.nf-sticker-side { --d: 116px; --r: 10deg; margin: 40px 0 0 -20px; font-size: var(--nf-hand-s); }
+.nf-reason { font-size: 18px; line-height: 1.4; }
+.nf-compare { width: 100%; overflow: hidden; background: var(--nf-card); border-radius: var(--nf-radius); box-shadow: var(--nf-shadow); }
+.nf-option { display: flex; align-items: center; gap: 12px; flex-wrap: nowrap; min-height: 60px; padding: 0 16px;
+  border-bottom: 1.5px solid var(--nf-line); font-size: 17px; }
+.nf-option:last-child { border-bottom: 0; }
+.nf-option.is-win { background: var(--tint); font-weight: 800; }
+.nf-scale { display: grid; place-items: center; flex: none; width: 48px; height: 48px; }
+.nf-scale-dot { width: var(--s); height: var(--s); border-radius: 50%; background: var(--c); }
+.nf-scale-dot.is-zero { width: 18px; height: 18px; background: none; border: 2.5px dashed var(--deep); }
+.nf-unit { flex: none; width: 38px; margin-left: -8px; font-size: 14px; color: var(--nf-soft); white-space: nowrap; }
+.nf-btn.nf-btn-ghost { background: var(--nf-card); color: var(--nf-ink); border-color: var(--nf-card); box-shadow: var(--nf-shadow); }
+.nf-btn.nf-btn-ghost:hover { border-color: var(--nf-line); }
+.nf-feedback { display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; font-size: 17px; }
+.nf-thumb { width: 52px; height: 52px; background: var(--nf-card); color: var(--nf-ink); border: 2px solid var(--nf-card);
+  box-shadow: var(--nf-shadow); }
+.nf-thumb:hover { border-color: var(--nf-sun-deep); }
+.nf-thumb[aria-pressed="true"] { background: var(--nf-sun); border-color: var(--nf-sun-deep); }
 """
 
-# Oude klassen, zelfde naam, nieuwe look. Elk scherm-PR haalt weg wat het niet meer gebruikt.
+# Tekst, knoppen en tip: de klassen die van de vorige huisstijl overbleven, in de nieuwe look
 OLD = """
-.nf-mono { font-size: 15px; color: var(--nf-soft); }
 .nf-h1 { margin: 0; font-size: clamp(38px, 11.8vw, 46px); line-height: 1.02; font-weight: 800;
   letter-spacing: -0.02em; text-wrap: balance; }
 .nf-h1-narrow { max-width: 300px; }
 .nf-display { font-size: clamp(46px, 14.4vw, 56px); line-height: .98; letter-spacing: -0.025em; }
 .nf-lead { font-size: 18px; line-height: 1.4; color: var(--nf-soft); }
-.nf-body { font-size: 15px; line-height: 1.45; }
-.nf-big { font-size: 44px; font-weight: 800; letter-spacing: -0.02em; line-height: 1; }
 
 .nf-btn {
   min-height: 58px; padding: 0 28px; border-radius: 999px; border: 2px solid var(--nf-ink);
@@ -216,9 +228,6 @@ OLD = """
 .nf-dark:hover { background: var(--nf-ink-hover); }
 .nf-yellow { background: var(--nf-sun); color: var(--nf-ink); border-color: var(--nf-sun-deep); }
 .nf-yellow:hover { background: var(--nf-sun-hover); }
-.nf-choice { background: var(--nf-card); color: var(--nf-ink); border-color: var(--nf-card);
-  border-radius: var(--nf-radius); box-shadow: var(--nf-shadow); font-weight: 600; }
-.nf-choice:hover { border-color: var(--nf-line); }
 .nf-back { color: var(--nf-soft); font-size: 17px; text-decoration: none; padding: 12px 0; }
 .nf-back:hover { color: var(--nf-ink); }
 
@@ -246,9 +255,6 @@ OLD = """
 .nf-price { margin-left: auto; font-size: 20px; font-weight: 800; white-space: nowrap;
   font-variant-numeric: tabular-nums; text-align: right; }
 
-.nf-card-dark { background: var(--nf-ink); color: #fff; border-radius: var(--nf-radius); padding: 18px 20px; }
-.nf-compare { opacity: 0.85; }
-.nf-compare-win { font-size: 18px; font-weight: 800; color: var(--nf-green); }
 
 
 @media (prefers-reduced-motion: reduce) {
