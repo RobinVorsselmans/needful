@@ -8,7 +8,13 @@ Regels uit het prototype (.design/prototype/vraag-3.html):
 """
 
 import pytest
+from nicegui.element import Element
 from nicegui.testing import User
+
+
+def texts(element: Element) -> list[str]:
+    """Alle teksten in een element en zijn kinderen."""
+    return [getattr(d, "text", "") for d in element.descendants()]
 
 
 @pytest.mark.parametrize(
@@ -24,7 +30,7 @@ async def test_each_place_wears_the_colour_of_what_you_can_do(
     user: User, name: str, colour: str
 ) -> None:
     await user.open("/vraag/3")
-    (row,) = user.find(marker="place", content=name).elements
+    (row,) = [r for r in user.find(marker="place").elements if name in texts(r)]
     assert f"nf-c-{colour}" in row.classes
 
 
