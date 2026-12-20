@@ -185,12 +185,12 @@ Vier vaste voorbeeldalternatieven (gereedschapsbib, buren, verhuur, tweedehands)
 
 De huisstijl "Kringwinkelstip" (lichte achtergrond, ronde prijsstickers), op één plek:
 
-- **Kleuren als constanten** (`GROUND`, `CARD`, `INK`, `SOFT` …) en vijf stickerkleuren met een vaste rol, elk met `_TINT` en `_DEEP`: oranje = kopen, groen = lenen, blauw = huren, roze = tweedehands, geel (`SUN`) = jouw keuze en de stap. Oude namen (`PAPER`, `YELLOW`, `MUTED` …) zijn tijdelijk aliassen; ze verdwijnen zodra hun scherm omgezet is.
+- **Kleuren als constanten** (`GROUND`, `CARD`, `INK`, `SOFT` …) en vijf stickerkleuren met een vaste rol, elk met `_TINT` en `_DEEP`: oranje = kopen, groen = lenen, blauw = huren, roze = tweedehands, geel (`SUN`) = jouw keuze en de stap.
 - **Nieuwe klassen** uit het prototype: `nf-c-<kleur>` (kleurrol), `nf-sticker`, `nf-steps`/`nf-step`, `nf-chip`, `nf-brand`, `nf-label`.
-- **CSS-klassen** die met `nf-` beginnen: tekststijlen (`nf-h1`, `nf-display`, `nf-lead`, `nf-body`, `nf-big`, `nf-mono`), kleuren (`nf-muted`, `nf-faint`, `nf-soft`), knoppen (`nf-btn`, `nf-dark`, `nf-yellow`, `nf-choice`), en per scherm wat extra (kaart en pinnen op vraag 3, kaders op vraag 4 en het advies).
+- **CSS-klassen** die met `nf-` beginnen: tekst (`nf-h1`, `nf-display`, `nf-lead`, `nf-hint`, `nf-label`), knoppen (`nf-btn` met `nf-dark`, `nf-yellow` of `nf-btn-ghost`), velden (`nf-field`), antwoorden (`nf-answer` met `nf-dot`), en per scherm wat extra: het stickerblad op start, de som op vraag 2, kaart en plaatsen op vraag 3 (`nf-map`, `nf-place`, `nf-pin`), keuzes en score op vraag 4 (`nf-crit`, `nf-seg`, `nf-score`), en de vergelijking op schaal in het advies (`nf-compare`, `nf-option`, `nf-scale-dot`).
 - `apply_theme(background)` voegt `@font-face`, CSS-variabelen (`--nf-*`), klassen en achtergrondkleur toe aan de huidige pagina.
 
-**Afspraak:** schermen bevatten geen kleurcodes of vaste px-maten, alleen klassenamen. Enige uitzondering: waarden die uit de data komen (de positie van een pin op de kaart, de kleur van een balkje in de voortgangsbalk). Sommige klassen eindigen op de soort (`nf-row-lenen`, `nf-pin-huren`), zodat een scherm de naam rechtstreeks uit de data kan bouwen: `f"nf-row-{alt.kind}"`.
+**Afspraak:** schermen bevatten geen kleurcodes of vaste px-maten, alleen klassenamen. Enige uitzondering: waarden die uit de data komen (de positie van een sticker op de kaart, de grootte van een bolletje in de vergelijking). Kleur kies je met een kleurrol: `nf-c-green` enzovoort. Van soort naar kleur gaat via `KIND_COLOURS` in `components.py`: `f"nf-c-{KIND_COLOURS[alt.kind]}"`.
 
 De lettertypes (Gabarito voor tekst, Shantell Sans enkel voor cijfers op stickers) zitten in het project: `ui/static/fonts/`, met `OFL.txt` als licentie. `main.py` serveert die map onder `/static`, dus ze werken ook offline.
 
