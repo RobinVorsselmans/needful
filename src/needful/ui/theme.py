@@ -215,7 +215,7 @@ OLD = """
 /* Vraag 3: kaart en lijst. Elke plaats is een sticker in de kleur van wat je er kan doen */
 .nf-map { position: relative; overflow: hidden; width: 100%; height: 228px;
   border-radius: var(--nf-radius); background: var(--nf-map); }
-.nf-map > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.nf-map-example { background: var(--nf-map) url(/static/img/map-example.svg) center / cover no-repeat; }
 .nf-you { position: absolute; left: 50%; top: 52%; width: 22px; height: 22px; border-radius: 50%;
   background: var(--nf-ink); border: 4px solid var(--nf-sun); transform: translate(-50%, -50%); }
 .nf-pin { display: grid; place-items: center; flex: none; width: 38px; height: 38px; border-radius: 50%;
