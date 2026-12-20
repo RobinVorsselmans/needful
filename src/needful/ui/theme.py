@@ -224,9 +224,6 @@ OLD = """
 
 .nf-tip { padding: 14px 16px; border: 1.5px dashed var(--nf-dash); border-radius: 18px;
   font-size: 15px; color: var(--nf-soft); }
-.nf-row { width: 100%; min-height: 60px; padding: 10px 16px; border-radius: var(--nf-radius);
-  background: var(--nf-card); box-shadow: var(--nf-shadow); }
-.nf-bar { height: 6px; border-radius: 3px; }
 .nf-mic { width: 56px; height: 56px; background: none; color: var(--nf-soft);
   border: 2.5px dashed var(--nf-ring); font-size: 20px; }
 
@@ -249,13 +246,10 @@ OLD = """
 .nf-price { margin-left: auto; font-size: 20px; font-weight: 800; white-space: nowrap;
   font-variant-numeric: tabular-nums; text-align: right; }
 
-.nf-card-line { background: var(--nf-card); border: 0; border-radius: var(--nf-radius);
-  box-shadow: var(--nf-shadow); }
 .nf-card-dark { background: var(--nf-ink); color: #fff; border-radius: var(--nf-radius); padding: 18px 20px; }
 .nf-compare { opacity: 0.85; }
 .nf-compare-win { font-size: 18px; font-weight: 800; color: var(--nf-green); }
 
-.nf-muted { color: var(--nf-soft); }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
