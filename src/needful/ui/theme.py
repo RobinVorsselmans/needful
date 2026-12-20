@@ -175,6 +175,24 @@ body { font: 500 17px/1.4 var(--nf-font); color: var(--nf-ink); -webkit-font-smo
 .nf-calc { margin-right: auto; padding-left: 4px; font-size: 18px; font-weight: 600; color: var(--nf-soft); overflow-wrap: anywhere; }
 .nf-equals { font-size: 36px; font-weight: 800; line-height: 1; }
 .nf-sticker-price { --d: 148px; --r: -7deg; margin: -22px 2px 0 0; font-size: var(--nf-hand-l); white-space: nowrap; }
+/* Vraag 4: drie bolletjes per criterium; wat je kiest wordt geel */
+.nf-crits { display: grid; gap: 12px; width: 100%; }
+.nf-crit { padding: 16px; background: var(--nf-card); border-radius: var(--nf-radius); box-shadow: var(--nf-shadow); }
+.nf-crit-title { font-size: 17px; font-weight: 700; }
+.nf-crit-note { padding-top: 2px; font-size: 15px; color: var(--nf-soft); }
+.nf-seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; width: 100%; box-shadow: none; }
+.nf-seg .q-btn {
+  min-height: 48px; border: 2px solid var(--nf-line) !important; border-radius: 999px !important;
+  background: none; color: var(--nf-ink) !important; font-size: 17px; font-weight: 600;
+  transition: background-color .18s var(--nf-ease), border-color .18s var(--nf-ease);
+}
+.nf-seg .q-btn .q-btn__content { gap: 8px; flex-wrap: nowrap; }
+.nf-seg .q-btn .q-btn__content::before { content: ""; width: 16px; height: 16px; border-radius: 50%; border: 2.5px solid var(--nf-ring); }
+.nf-seg .q-btn[aria-pressed="true"] { background: var(--nf-sun-tint) !important; border-color: var(--nf-sun-deep) !important; }
+.nf-seg .q-btn[aria-pressed="true"] .q-btn__content::before { background: var(--nf-sun); border-color: var(--nf-sun-deep); }
+.nf-score { display: flex; align-items: center; gap: 16px; }
+.nf-score .nf-sticker { --d: 92px; --r: -6deg; font-size: var(--nf-hand-l); }
+.nf-score-note { font-size: 17px; color: var(--nf-soft); }
 """
 
 # Oude klassen, zelfde naam, nieuwe look. Elk scherm-PR haalt weg wat het niet meer gebruikt.
@@ -206,9 +224,6 @@ OLD = """
 
 .nf-tip { padding: 14px 16px; border: 1.5px dashed var(--nf-dash); border-radius: 18px;
   font-size: 15px; color: var(--nf-soft); }
-.nf-row { width: 100%; min-height: 60px; padding: 10px 16px; border-radius: var(--nf-radius);
-  background: var(--nf-card); box-shadow: var(--nf-shadow); }
-.nf-bar { height: 6px; border-radius: 3px; }
 .nf-mic { width: 56px; height: 56px; background: none; color: var(--nf-soft);
   border: 2.5px dashed var(--nf-ring); font-size: 20px; }
 
@@ -231,13 +246,10 @@ OLD = """
 .nf-price { margin-left: auto; font-size: 20px; font-weight: 800; white-space: nowrap;
   font-variant-numeric: tabular-nums; text-align: right; }
 
-.nf-card-line { background: var(--nf-card); border: 0; border-radius: var(--nf-radius);
-  box-shadow: var(--nf-shadow); }
 .nf-card-dark { background: var(--nf-ink); color: #fff; border-radius: var(--nf-radius); padding: 18px 20px; }
 .nf-compare { opacity: 0.85; }
 .nf-compare-win { font-size: 18px; font-weight: 800; color: var(--nf-green); }
 
-.nf-muted { color: var(--nf-soft); }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }

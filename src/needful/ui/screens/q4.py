@@ -3,7 +3,7 @@
 from nicegui import ui
 
 from needful.calc.score import durability_score
-from needful.ui.components import header, nav, screen
+from needful.ui.components import header, nav, screen, sticker
 from needful.ui.storage import load_answers, save_answer
 
 # (veld in Answers, titel, voorbeelduitleg). De uitleg komt later uit reviews en specs.
@@ -13,33 +13,34 @@ CRITERIA = [
     ("recyclable", "Recycleerbaar", "kunststof behuizing, geen take-back"),
     ("review", "Reviews", "4,3 / 5 · 1.280 beoordelingen"),
 ]
-OPTIONS = {"ja": "✓ ja", "deels": "~ deels", "nee": "✗ nee"}
+OPTIONS = {"ja": "ja", "deels": "deels", "nee": "nee"}
 
 
 @ui.page("/vraag/4")
 def q4() -> None:
     answers = load_answers()
     with screen("vraag 4"):
-        header(4)
+        header(4, answers.product)
         ui.html("Hoe duurzaam is het product?", tag="h1").classes("nf-h1")
-        ui.label("We zochten reviews en specs. Pas aan als je het beter weet.").classes("nf-body")
+        ui.label("We zochten reviews en specs. Pas aan als je het beter weet.").classes("nf-lead")
 
         toggles = {}
-        with ui.column().classes("w-full gap-2"):
+        with ui.element("div").classes("nf-crits"):
+            ui.label("reviews en specs · voorbeeld").classes("nf-hint")
             for field, title, note in CRITERIA:
-                with ui.column().classes("nf-row nf-card-line gap-1"):
-                    ui.label(title).classes("font-bold")
-                    ui.label(note).classes("text-sm nf-muted")
+                with ui.column().classes("nf-crit gap-0").props(f'role=group aria-label="{title}"'):
+                    ui.label(title).classes("nf-crit-title")
+                    ui.label(note).classes("nf-crit-note nf-num")
                     # getattr(answers, "lifespan") is hetzelfde als answers.lifespan
                     toggles[field] = (
                         ui.toggle(OPTIONS, value=getattr(answers, field))
-                        .props("no-caps unelevated toggle-color=dark spread")
-                        .classes("w-full")
+                        .props("no-caps unelevated flat color=nf-ink toggle-color=nf-ink")
+                        .classes("nf-seg")
                     )
 
-        with ui.row().classes("items-baseline gap-3"):
-            score = ui.label().classes("nf-big")
-            ui.label("/100 · DUURZAAMHEIDSSCORE").classes("nf-mono nf-muted")
+        with ui.element("div").classes("nf-score").props("aria-live=polite"):
+            score = sticker("").mark("sticker", "score")
+            ui.label("/100 · duurzaamheidsscore").classes("nf-score-note")
 
         def update() -> None:
             # * pakt de vier waarden uit als vier aparte argumenten
