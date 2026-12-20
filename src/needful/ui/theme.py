@@ -208,8 +208,8 @@ body { font: 500 17px/1.4 var(--nf-font); color: var(--nf-ink); -webkit-font-smo
 .nf-scale-dot { width: var(--s); height: var(--s); border-radius: 50%; background: var(--c); }
 .nf-scale-dot.is-zero { width: 18px; height: 18px; background: none; border: 2.5px dashed var(--deep); }
 .nf-unit { flex: none; width: 38px; margin-left: -8px; font-size: 14px; color: var(--nf-soft); white-space: nowrap; }
-.nf-btn-ghost { background: var(--nf-card); color: var(--nf-ink); border-color: var(--nf-card); box-shadow: var(--nf-shadow); }
-.nf-btn-ghost:hover { border-color: var(--nf-line); }
+.nf-btn.nf-btn-ghost { background: var(--nf-card); color: var(--nf-ink); border-color: var(--nf-card); box-shadow: var(--nf-shadow); }
+.nf-btn.nf-btn-ghost:hover { border-color: var(--nf-line); }
 .nf-feedback { display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; font-size: 17px; }
 .nf-thumb { width: 52px; height: 52px; background: var(--nf-card); color: var(--nf-ink); border: 2px solid var(--nf-card);
   box-shadow: var(--nf-shadow); }
