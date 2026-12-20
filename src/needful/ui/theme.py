@@ -165,6 +165,16 @@ body { font: 500 17px/1.4 var(--nf-font); color: var(--nf-ink); -webkit-font-smo
 .nf-answer.is-chosen .nf-dot { background: var(--c); }
 .nf-answer.is-chosen .nf-dot::after { content: "✓"; font-weight: 800; color: var(--nf-ink); animation: nf-stamp .3s var(--nf-ease); }
 @keyframes nf-stamp { from { transform: scale(1.8); } to { transform: scale(1); } }
+.nf-hint { margin: 0; font-size: 15px; color: var(--nf-soft); }
+.nf-num { font-variant-numeric: tabular-nums; }
+
+/* Vraag 2: spreken komt later, de som uitgeschreven, de prijs als sticker */
+.nf-voice { display: flex; align-items: center; gap: 14px; }
+.nf-fields { display: grid; gap: 10px; width: 100%; }
+.nf-sum { display: flex; align-items: center; justify-content: flex-end; gap: 12px; width: 100%; }
+.nf-calc { margin-right: auto; padding-left: 4px; font-size: 18px; font-weight: 600; color: var(--nf-soft); overflow-wrap: anywhere; }
+.nf-equals { font-size: 36px; font-weight: 800; line-height: 1; }
+.nf-sticker-price { --d: 148px; --r: -7deg; margin: -22px 2px 0 0; font-size: var(--nf-hand-l); white-space: nowrap; }
 """
 
 # Oude klassen, zelfde naam, nieuwe look. Elk scherm-PR haalt weg wat het niet meer gebruikt.
