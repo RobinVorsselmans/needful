@@ -1,6 +1,7 @@
 """Resultaat: één advies, met de vergelijking en de reden erbij."""
 
 import logging
+import math
 
 from nicegui import ui
 
@@ -9,20 +10,49 @@ from needful.calc.advice import best, decide
 from needful.calc.cost import Cost, cost_per_use
 from needful.calc.format import euro, km
 from needful.calc.score import durability_score
-from needful.ui.components import button, logo, screen
+from needful.ui.components import KIND_COLOURS, button, logo, screen, sticker
 from needful.ui.storage import load_answers
-from needful.ui.theme import PAPER, YELLOW
 
 log = logging.getLogger(__name__)
 
 
-def compare_row(label: str, value: str, win: bool = False) -> None:
-    """Eén regel in de vergelijking; het gekozen alternatief licht groen op."""
-    with ui.row().classes("w-full justify-between no-wrap gap-3").classes(
-        "nf-compare-win" if win else "nf-compare"
-    ):
+# De grote sticker draagt de kleur van de uitkomst; "laten" is geel: het geld blijft bij jou
+OUTCOME_COLOURS = {
+    "lenen": "green",
+    "huren": "blue",
+    "kopen & doorverkopen": "pink",
+    "bewust kopen": "orange",
+    "laten": "sun",
+}
+# Welke regel in de vergelijking oplicht bij welke uitkomst
+OUTCOME_KINDS = {
+    "lenen": "lenen",
+    "huren": "huren",
+    "kopen & doorverkopen": "tweedehands",
+    "bewust kopen": "kopen",
+}
+DOT_MAX = 44  # px: het bolletje van de duurste mogelijkheid
+
+
+def dot_size(value: float, most: float) -> float:
+    """Oppervlakte op schaal: twee keer zo duur = twee keer zoveel oppervlak."""
+    return round(DOT_MAX * math.sqrt(value / most), 1) if most else 0
+
+
+def option_row(kind: str, label: str, value: float, unit: str, most: float, win: bool) -> None:
+    """Eén mogelijkheid: bolletje op schaal, naam, prijs en eenheid. Gratis = lege ring."""
+    classes = f"nf-option nf-c-{KIND_COLOURS[kind]}" + (" is-win" if win else "")
+    with ui.element("div").classes(classes).mark("option"):
+        with ui.element("div").classes("nf-scale").props("aria-hidden=true"):
+            dot = ui.element("div").classes("nf-scale-dot")
+            if value > 0:
+                # De maat hangt af van de data, dus die blijft inline
+                dot.style(f"--s: {dot_size(value, most)}px")
+            else:
+                dot.classes("is-zero")
         ui.label(label)
-        ui.label(value)
+        ui.label(euro(value)).classes("nf-price")
+        ui.label(unit).classes("nf-unit")
 
 
 def feedback(useful: bool) -> None:
@@ -49,51 +79,56 @@ def advies() -> None:
         log.debug("regel %s: %s (%s)", check.rule, check.matched, check.why)
     log.info("advies: %s · %s", advice.outcome, advice.reason)
 
-    with screen("advies", background=YELLOW):
+    # (soort, naam, bedrag, eenheid): wat elke mogelijkheid kost
+    options = [("kopen", "Kopen", cost_per_use(a.price, a.uses_per_year, a.years), "/keer")]
+    # "if x := ...": maak x aan en ga verder als het iets is (geen None)
+    if rent := best(EXAMPLE_ALTERNATIVES, "huren", *period):
+        options.append(("huren", "Huren", rent.cost.per_use, "/dag"))
+    if second := best(EXAMPLE_ALTERNATIVES, "tweedehands", *period):
+        per_use = cost_per_use(second.cost.total(*period), *period)
+        options.append(("tweedehands", "Tweedehands", per_use, "/keer"))
+    if lend := best(EXAMPLE_ALTERNATIVES, "lenen", *period):
+        name = f"Lenen · {lend.name}, {km(lend.distance_km)}"
+        options.append(("lenen", name, lend.cost.total(*period), ""))
+    most = max(value for _, _, value, _ in options)
+    advised = OUTCOME_KINDS.get(advice.outcome)
+
+    with screen("advies"):
         with ui.row().classes("w-full justify-between items-center"):
-            logo(dot=PAPER)
-            ui.label("JOUW ADVIES").classes("nf-mono")
+            logo()
+            ui.label("Jouw advies").classes("nf-label")
+        ui.html(advice.headline, tag="h1").classes("nf-h1")
+
+        with ui.element("div").classes("nf-saving"):
+            if advice.savings > 0:
+                colour = OUTCOME_COLOURS[advice.outcome]
+                sticker(euro(advice.savings), colour, "bespaard").classes("nf-sticker-big").mark(
+                    "sticker", "outcome"
+                )
+            sticker(f"{score}/100", "sun", "duurzaam").classes("nf-sticker-side")
+
+        ui.label(advice.reason).classes("nf-reason")
         ui.label(
             f"{a.product} · {euro(a.price)} · {a.uses_per_year}×/jaar · {a.years} jaar"
-        ).classes("nf-mono")
-        ui.html(advice.headline, tag="h1").classes("nf-h1 nf-display")
+        ).classes("nf-meta nf-num")
 
-        with ui.column().classes("w-full gap-2 nf-card-dark"):
-            compare_row("Kopen", f"{euro(cost_per_use(a.price, a.uses_per_year, a.years))} /keer")
-            # "if x := ...": maak x aan en ga verder als het iets is (geen None)
-            if rent := best(EXAMPLE_ALTERNATIVES, "huren", *period):
-                compare_row("Huren", f"{euro(rent.cost.per_use)} /dag")
-            if second := best(EXAMPLE_ALTERNATIVES, "tweedehands", *period):
-                per_use = cost_per_use(second.cost.total(*period), *period)
-                compare_row("Tweedehands", f"{euro(per_use)} /keer")
-            if lend := best(EXAMPLE_ALTERNATIVES, "lenen", *period):
-                compare_row(
-                    f"Lenen · {lend.name}, {km(lend.distance_km)}",
-                    euro(lend.cost.total(*period)),
-                    win=advice.outcome == "lenen",
-                )
+        with (
+            ui.element("div").classes("nf-compare").props('aria-label="Wat elke mogelijkheid kost"')
+        ):
+            for kind, label, value, unit in options:
+                option_row(kind, label, value, unit, most, win=kind == advised)
 
-        with ui.row().classes("items-baseline gap-3"):
-            if advice.savings > 0:
-                ui.label(euro(advice.savings)).classes("nf-big")
-                ui.label(f"bespaard · {score}/100 duurzaam").classes("font-medium")
-            else:
-                ui.label(f"{score}/100 duurzaam").classes("font-medium")
-        ui.label(advice.reason).classes("nf-body")
-
-        button("Toon uitleenpunten op kaart", lambda: ui.navigate.to("/vraag/3")).classes(
-            "w-full"
-        )
-        button("Nieuwe vraag", lambda: ui.navigate.to("/"), "nf-choice").classes("w-full")
+        button("Toon uitleenpunten op kaart", lambda: ui.navigate.to("/vraag/3")).classes("w-full")
+        button("Nieuwe vraag", lambda: ui.navigate.to("/"), "nf-btn-ghost").classes("w-full")
 
         ui.space()
-        with ui.row().classes("w-full justify-between items-center"):
+        with ui.element("div").classes("nf-feedback"):
             ui.label("Was dit advies nuttig?")
-            with ui.row().classes("gap-2"):
+            with ui.row().classes("gap-2").props('role=group aria-label="Was dit advies nuttig?"'):
                 for useful, icon, label in (
-                    (True, "thumb_up", "Ja, nuttig"),
-                    (False, "thumb_down", "Nee, niet nuttig"),
+                    (True, "thumb_up_off_alt", "Ja, nuttig"),
+                    (False, "thumb_down_off_alt", "Nee, niet nuttig"),
                 ):
                     ui.button(
                         icon=icon, on_click=lambda useful=useful: feedback(useful), color=None
-                    ).props(f'round outline aria-label="{label}"')
+                    ).props(f'round unelevated aria-label="{label}"').classes("nf-thumb")
