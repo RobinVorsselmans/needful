@@ -34,7 +34,6 @@ PAPER = GROUND  # weg in PR advies
 YELLOW = SUN  # weg in PR start/advies
 MUTED = SOFT
 TIP = SUN_TINT
-FAINT = DASH
 MINT = GREEN
 ROSE = PINK
 
@@ -114,6 +113,33 @@ body { font: 500 17px/1.4 var(--nf-font); color: var(--nf-ink); -webkit-font-smo
   from { transform: rotate(var(--r)) scale(1.07); }
   to { transform: rotate(var(--r)) scale(1); }
 }
+.nf-sticker-note { display: block; margin-top: 4px; font: 600 max(12px, .42em)/1.1 var(--nf-font); }
+.nf-hand-s { font-size: var(--nf-hand-s); }
+.nf-hand-m { font-size: var(--nf-hand-m); }
+.nf-hand-l { font-size: var(--nf-hand-l); }
+.nf-hand-xl { font-size: var(--nf-hand-xl); }
+
+/* Invulveld: wit kaartje met label erboven (Quasar-input zonder eigen rand) */
+.nf-field { padding: 4px 18px 6px; background: var(--nf-card); border: 1.5px solid var(--nf-ring);
+  border-radius: 18px; box-shadow: var(--nf-shadow); }
+.nf-field:focus-within { border-color: var(--nf-ink); outline: 3px solid var(--nf-focus); outline-offset: 2px; }
+.nf-field .q-field__label { color: var(--nf-soft); font-size: 17px; }
+.nf-field .q-field__native { font-size: 20px; font-weight: 600; color: var(--nf-ink); }
+
+/* Start: het pitchvoorbeeld als blad stickers, en de beloftes */
+.nf-sheet { position: relative; width: 100%; height: 214px; }
+.nf-sheet .nf-sticker { position: absolute; }
+.nf-sheet-buy { --d: 148px; --r: -8deg; left: -4px; top: 30px; }
+.nf-sheet-lend { --d: 92px; --r: 6deg; left: 138px; top: 0; }
+.nf-sheet-rent { --d: 98px; --r: -5deg; left: 224px; top: 42px; }
+.nf-sheet-used { --d: 106px; --r: 9deg; left: 138px; top: 106px; }
+.nf-sheet-need { --d: 80px; --r: -10deg; left: 264px; top: 138px; font: 700 15px/1.1 var(--nf-font); }
+.nf-promises { gap: 8px 18px; font-size: 15px; color: var(--nf-soft); }
+.nf-promise { display: inline-flex; align-items: center; gap: 7px; }
+.nf-promise::before {
+  content: ""; width: 18px; height: 18px; border-radius: 50%; background: var(--nf-sun)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231D2433' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4L18 8'/%3E%3C/svg%3E") center / 12px no-repeat;
+}
 """
 
 # Oude klassen, zelfde naam, nieuwe look. Elk scherm-PR haalt weg wat het niet meer gebruikt.
@@ -174,9 +200,6 @@ OLD = """
 .nf-compare-win { font-size: 18px; font-weight: 800; color: var(--nf-green); }
 
 .nf-muted { color: var(--nf-soft); }
-.nf-faint { color: var(--nf-dash); }
-.nf-soft { color: var(--nf-line); }
-.nf-on-dark { color: #fff; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
