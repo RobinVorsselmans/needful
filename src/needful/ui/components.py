@@ -11,6 +11,8 @@ log = logging.getLogger(__name__)
 
 QUESTIONS = 4
 STICKER_COLOURS = ("orange", "green", "blue", "pink", "sun")
+# Wat je met een product kan doen, en de stickerkleur die daarbij hoort
+KIND_COLOURS = {"kopen": "orange", "lenen": "green", "huren": "blue", "tweedehands": "pink"}
 
 
 def screen(name: str, background: str = GROUND) -> ui.column:
