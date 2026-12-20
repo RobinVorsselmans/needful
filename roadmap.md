@@ -156,3 +156,4 @@ Hier komt alles wat tijdens het project opduikt. Zet erbij wie het voorstelt, wa
 |-------|-----------|
 | 2026-10-29 | Eerste versie, status bepaald op basis van de repo |
 | 2026-11-01 | Vragenwizard klikbaar (start → 4 vragen → advies) met huisstijl, score, adviesregels, logging en UI-tests (branch `feat/wizard-screens`) |
+| 2026-12-20 | Restyle PR 1: huisstijl Kringwinkelstip in `theme.py`/`components.py`, lettertypes lokaal (branch `feat/ui-restyle`); schermen volgen één per PR |

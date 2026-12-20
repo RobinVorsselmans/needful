@@ -183,22 +183,23 @@ Vier vaste voorbeeldalternatieven (gereedschapsbib, buren, verhuur, tweedehands)
 
 ### `src/needful/ui/theme.py`
 
-De huisstijl uit het prototype, op één plek:
+De huisstijl "Kringwinkelstip" (lichte achtergrond, ronde prijsstickers), op één plek:
 
-- **Kleuren als constanten** (`INK`, `PAPER`, `YELLOW`, `GREEN` …).
+- **Kleuren als constanten** (`GROUND`, `CARD`, `INK`, `SOFT` …) en vijf stickerkleuren met een vaste rol, elk met `_TINT` en `_DEEP`: oranje = kopen, groen = lenen, blauw = huren, roze = tweedehands, geel (`SUN`) = jouw keuze en de stap. Oude namen (`PAPER`, `YELLOW`, `MUTED` …) zijn tijdelijk aliassen; ze verdwijnen zodra hun scherm omgezet is.
+- **Nieuwe klassen** uit het prototype: `nf-c-<kleur>` (kleurrol), `nf-sticker`, `nf-steps`/`nf-step`, `nf-chip`, `nf-brand`, `nf-label`.
 - **CSS-klassen** die met `nf-` beginnen: tekststijlen (`nf-h1`, `nf-display`, `nf-lead`, `nf-body`, `nf-big`, `nf-mono`), kleuren (`nf-muted`, `nf-faint`, `nf-soft`), knoppen (`nf-btn`, `nf-dark`, `nf-yellow`, `nf-choice`), en per scherm wat extra (kaart en pinnen op vraag 3, kaders op vraag 4 en het advies).
-- `apply_theme(background)` voegt lettertypes, CSS en achtergrondkleur toe aan de huidige pagina.
+- `apply_theme(background)` voegt `@font-face`, CSS-variabelen (`--nf-*`), klassen en achtergrondkleur toe aan de huidige pagina.
 
 **Afspraak:** schermen bevatten geen kleurcodes of vaste px-maten, alleen klassenamen. Enige uitzondering: waarden die uit de data komen (de positie van een pin op de kaart, de kleur van een balkje in de voortgangsbalk). Sommige klassen eindigen op de soort (`nf-row-lenen`, `nf-pin-huren`), zodat een scherm de naam rechtstreeks uit de data kan bouwen: `f"nf-row-{alt.kind}"`.
 
-De Google Fonts worden nu online geladen. Voor een PWA die offline werkt moeten ze later in het project zelf komen.
+De lettertypes (Gabarito voor tekst, Shantell Sans enkel voor cijfers op stickers) zitten in het project: `ui/static/fonts/`, met `OFL.txt` als licentie. `main.py` serveert die map onder `/static`, dus ze werken ook offline.
 
 ### `src/needful/ui/components.py`
 
 Bouwstenen die op meerdere schermen terugkomen:
 
 - `screen(naam, achtergrond)`: past het thema toe, logt "scherm geopend" en geeft de smalle kolom (max. 430 px, telefoonbreedte) terug. Elk scherm begint met `with screen("vraag 1"):`.
-- `logo()`, `header(stap)` (logo, "VRAAG n/4" en de voortgangsbalk), `button(tekst, actie, stijl)` en `nav(terug, volgende)` (de "← Terug / Volgende →"-rij onderaan).
+- `logo()`, `header(stap)` (naam, stapbolletjes gedaan/nu/nog te doen, en "VRAAG n/4" als tekst), `sticker(tekst, kleur, maat)` (ronde sticker; kleur moet een rol zijn, anders `ValueError`), `button(tekst, actie, stijl)` en `nav(terug, volgende)` (de "← Terug / Volgende →"-rij onderaan).
 
 ### `src/needful/ui/storage.py`
 
@@ -333,7 +334,7 @@ Dit bestaat nog niet. Zodra het er komt, verplaats je het naar de secties hierbo
 | Onderdeel | Wat het gaat doen | Sprint |
 |-----------|-------------------|--------|
 | `calc/` advies, rest | De uitkomsten "samen kopen" en "alternatief product" | 3 |
-| `ui/` PWA | Manifest, icons, service worker, lettertypes lokaal voor offline gebruik | 3 |
+| `ui/` PWA | Manifest, icons, service worker | 3 |
 | `ui/` kaart | Echte OpenStreetMap-kaart en postcode → coördinaten op vraag 3 | 3 |
 | `db/` | SQLModel-modellen, Alembic-migraties, admin-gegevens, cache | 1–3 |
 | `alternatives/` | LLM (OpenRouter of Ollama) plus korte scraping van uitleen-, huur- en tweedehandssites | 3 |
