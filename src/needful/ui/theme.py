@@ -174,7 +174,6 @@ OLD = """
   letter-spacing: -0.02em; text-wrap: balance; }
 .nf-h1-narrow { max-width: 300px; }
 .nf-display { font-size: clamp(46px, 14.4vw, 56px); line-height: .98; letter-spacing: -0.025em; }
-.nf-mark { background: var(--nf-sun); color: var(--nf-ink); padding: 0 6px; border-radius: 8px; }
 .nf-lead { font-size: 18px; line-height: 1.4; color: var(--nf-soft); }
 .nf-body { font-size: 15px; line-height: 1.45; }
 .nf-big { font-size: 44px; font-weight: 800; letter-spacing: -0.02em; line-height: 1; }
@@ -192,7 +191,6 @@ OLD = """
 .nf-choice { background: var(--nf-card); color: var(--nf-ink); border-color: var(--nf-card);
   border-radius: var(--nf-radius); box-shadow: var(--nf-shadow); font-weight: 600; }
 .nf-choice:hover { border-color: var(--nf-line); }
-.nf-choice.nf-selected { background: var(--nf-sun-tint); border-color: var(--nf-sun-deep); }
 .nf-back { color: var(--nf-soft); font-size: 17px; text-decoration: none; padding: 12px 0; }
 .nf-back:hover { color: var(--nf-ink); }
 
