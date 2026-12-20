@@ -26,15 +26,33 @@ def logo(dot: str | None = None) -> None:
     ui.label("needful").classes("nf-brand")
 
 
-def header(step: int) -> None:
-    """Naam en stapbolletjes; 'VRAAG n/4' blijft als tekst (schermlezers en tests)."""
-    with ui.row().classes("w-full justify-between items-center"):
-        logo()
-        with ui.row().classes("nf-steps"):
-            for i in range(1, QUESTIONS + 1):
-                state = "done" if i < step else "now" if i == step else "todo"
-                ui.element("div").classes(f"nf-step is-{state}").mark(f"step-{state}")
-    ui.label(f"VRAAG {step}/{QUESTIONS}").classes("nf-label")
+def header(step: int, product: str | None = None) -> None:
+    """Naam en stapbolletjes; daaronder het product als chip en de stap als sticker.
+    'VRAAG n/4' blijft als tekst voor schermlezers (en tests), maar is onzichtbaar."""
+    with ui.element("div").classes("nf-head"):
+        with ui.row().classes("w-full justify-between items-center"):
+            logo()
+            with ui.row().classes("nf-steps"):
+                for i in range(1, QUESTIONS + 1):
+                    state = "done" if i < step else "now" if i == step else "todo"
+                    ui.element("div").classes(f"nf-step is-{state}").mark(f"step-{state}")
+        ui.label(f"VRAAG {step}/{QUESTIONS}").classes("nf-sr")
+        if product is not None:
+            ui.label(product).classes("nf-chip nf-context").mark("product-chip")
+            sticker(f"{step}/{QUESTIONS}").classes("nf-sticker-step").props("aria-hidden=true")
+
+
+def answer(text: str, colour: str, chosen: bool, on_click: Callable[[], None]) -> ui.button:
+    """Antwoordkaart met een gekleurd bolletje; gevuld en met vinkje als het gekozen is."""
+    card = (
+        ui.button(text, on_click=on_click, color=None)
+        .props(f"unelevated no-caps aria-pressed={'true' if chosen else 'false'}")
+        .classes(f"nf-answer nf-c-{colour}" + (" is-chosen" if chosen else ""))
+        .mark("answer")
+    )
+    with card:
+        ui.element("span").classes("nf-dot").props("aria-hidden=true")
+    return card
 
 
 def sticker(
