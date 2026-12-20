@@ -1,99 +1,193 @@
-"""Huisstijl uit het prototype: kleuren, lettertypes en een paar CSS-klassen (nf-*).
+"""Huisstijl Kringwinkelstip: kleuren, lettertypes en de nf-*-klassen.
 
-Kunnen we nog bespreken en veranderen.
+Bron: het prototype (.design/prototype/needful.css). Schermen gebruiken enkel klassen;
+elke kleur en maat staat hier.
+
+Stickerkleuren hebben een vaste rol: oranje = kopen, groen = lenen, blauw = huren,
+roze = tweedehands. Geel (zon) is van de gebruiker: de stap waar je bent en wat je koos.
 """
 
 from nicegui import ui
 
-INK = "#141413"  # bijna zwart: tekst, donkere knoppen
-PAPER = "#FFFDF3"  # crème: achtergrond van de vragen
-YELLOW = "#FFD23F"  # accent, achtergrond van het advies
-GOLD = "#E0A800"  # het puntje in het logo op de crème
-MUTED = "#5F5C55"  # grijze bijtekst
-LINE = "#E6E2D8"  # lege stukjes, voortgangsbalk, randjes
-GREEN = "#ACFAD3"  # lenen
-PINK = "#FFE3EA"  # huren
-TIP = "#FFF3C4"  # achtergrond van tipkaders
-FAINT = "#B8B5AD"  # bijtekst op donkere achtergrond
-SOFT = "#D6D3CB"  # leestekst op donkere achtergrond
-MINT = "#3DD598"  # kaartpunt lenen, winnend alternatief in het advies
-ROSE = "#FFB3C7"  # kaartpunt huren
-MAP = "#ECEAE2"  # achtergrond van de voorbeeldkaart
+# Basis
+GROUND = "#F6F7F9"  # achtergrond van elk scherm
+CARD = "#FFFFFF"  # kaarten, antwoorden, velden
+INK = "#1D2433"  # tekst, donkere knoppen
+INK_HOVER = "#2B3550"
+SOFT = "#5B6475"  # bijtekst
+LINE = "#DFE3EA"  # lijntjes en randen
+RING = "#7F899B"  # lege bolletjes, gekozen randen (3:1 op wit)
+DASH = "#B9C0CD"  # stippellijnen
+DESK = "#E7E9EE"  # rond de gsm-kolom op een breed scherm
+MAP = "#E6EAF0"  # achtergrond van de kaart
 
-FONTS = (
-    "https://fonts.googleapis.com/css2?"
-    "family=Space+Grotesk:wght@500;700&family=IBM+Plex+Mono:wght@400;500&display=swap"
-)  # maybe we need to download these and put them inside the project folder (PWA offline)
+# Stickerkleuren: kleur, tint (achtergrond) en deep (rand, tekst)
+ORANGE, ORANGE_TINT, ORANGE_DEEP = "#FF8A3D", "#FFEFE1", "#B8500B"  # kopen
+GREEN, GREEN_TINT, GREEN_DEEP = "#34B27B", "#E4F6ED", "#1B7A50"  # lenen
+BLUE, BLUE_TINT, BLUE_DEEP = "#4A9BFF", "#E7F1FF", "#2468C9"  # huren
+PINK, PINK_TINT, PINK_DEEP = "#FF6FA5", "#FFEAF2", "#C2336B"  # tweedehands
+SUN, SUN_TINT, SUN_DEEP = "#FFC83D", "#FFF6DA", "#9C6E00"  # jouw keuze, de stap
+SUN_HOVER = "#FFD666"
 
-CSS = f"""
-body {{ font-family: 'Space Grotesk', system-ui, sans-serif; color: {INK}; }}
-.nicegui-content {{ padding: 0; }}
-.nf-frame {{
-  width: 100%; max-width: 430px; min-height: 100vh; margin: 0 auto;
-  padding: 56px 24px 32px; box-sizing: border-box; gap: 20px;
-}}
-.nf-mono {{ font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 1px; }}
-.nf-h1 {{ margin: 0; font-size: 38px; line-height: 1.05; font-weight: 700; letter-spacing: -0.5px; }}
-.nf-mark {{ background: {YELLOW}; color: {INK}; padding: 0 6px; }}
-.nf-btn {{
-  border-radius: 14px; min-height: 56px; font-size: 17px; font-weight: 500;
-  padding: 0 20px; border: 2px solid {INK};
-}}
-.nf-choice {{ background: transparent; color: {INK}; }}
-.nf-choice.nf-selected {{ background: {INK}; color: {PAPER}; }}
-.nf-dark {{ background: {INK}; color: {PAPER}; font-weight: 700; }}
-.nf-yellow {{ background: {YELLOW}; color: {INK}; font-weight: 700; border-color: {YELLOW}; }}
-.nf-tip {{ background: {TIP}; border-radius: 12px; padding: 14px 16px; font-size: 14px; }}
-.nf-row {{ width: 100%; padding: 12px 14px; border-radius: 12px; }}
-.nf-back {{ color: {MUTED}; font-size: 15px; text-decoration: none; padding: 12px 0; }}
+# Oude namen: blijven tot hun scherm omgezet is (zie de spec)
+PAPER = GROUND  # weg in PR advies
+YELLOW = SUN  # weg in PR start/advies
+MUTED = SOFT
+GOLD = SUN_DEEP  # weg in deze PR zodra logo() geen puntje meer heeft
+TIP = SUN_TINT
+FAINT = DASH
+MINT = GREEN
+ROSE = PINK
 
-/* Tekststijlen (na .nf-h1 en .nf-btn, zodat ze die kunnen overschrijven) */
-.nf-display {{ font-size: 46px; letter-spacing: -1px; }}
-.nf-lead {{ font-size: 17px; line-height: 1.45; }}
-.nf-btn-sm {{ min-height: 48px; font-size: 16px; border-radius: 12px; }}
-.nf-bar {{ height: 6px; border-radius: 3px; }}
-.nf-mic {{ width: 96px; height: 96px; background: {INK}; color: {YELLOW};
-box-shadow: 0 0 0 12px {TIP}; font-size: 24px; }}
-.nf-body {{ font-size: 15px; line-height: 1.45; }}
-.nf-big {{ font-size: 44px; font-weight: 700; letter-spacing: -1px; line-height: 1; }}
-
-/* Vraag 3: voorbeeldkaart en lijst met alternatieven (klasse-naam eindigt op de soort) */
-.nf-map {{
-  position: relative; overflow: hidden; width: 100%; height: 190px;
-  border-radius: 14px; background: {MAP}; border: 2px solid {LINE};
-}}
-.nf-map-me {{
-  position: absolute; left: 48%; top: 42%; width: 22px; height: 22px;
-  border-radius: 50%; background: {INK}; border: 3px solid {YELLOW};
-}}
-.nf-pin {{
-  position: absolute; width: 28px; height: 28px; border-radius: 50%;
-  display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700;
-}}
-.nf-map-note {{ position: absolute; right: 10px; bottom: 8px; font-size: 10px; color: {MUTED}; }}
-.nf-pin-lenen {{ background: {MINT}; }}
-.nf-pin-huren {{ background: {ROSE}; }}
-.nf-pin-tweedehands {{ background: {LINE}; }}
-.nf-row-lenen {{ background: {GREEN}; }}
-.nf-row-huren {{ background: {PINK}; }}
-.nf-row-tweedehands {{ border: 2px solid {LINE}; }}
-
-/* Vraag 4 en advies: kaders en vergelijking */
-.nf-card-line {{ border: 2px solid {INK}; }}
-.nf-card-dark {{ background: {INK}; color: {PAPER}; border-radius: 16px; padding: 18px 20px; }}
-.nf-compare {{ opacity: 0.8; }}
-.nf-compare-win {{ font-size: 18px; font-weight: 700; color: {MINT}; }}
-
-/* Tekstkleuren */
-.nf-muted {{ color: {MUTED}; }}
-.nf-faint {{ color: {FAINT}; }}
-.nf-soft {{ color: {SOFT}; }}
-.nf-on-dark {{ color: {PAPER}; }}
+FONT_FACES = """
+@font-face { font-family: Gabarito; font-weight: 500 800; font-display: swap;
+  src: url(/static/fonts/Gabarito-Variable.woff2) format('woff2'); }
+@font-face { font-family: 'Shantell Sans'; font-weight: 700; font-display: swap;
+  src: url(/static/fonts/ShantellSans-Bold.woff2) format('woff2'); }
 """
 
+TOKENS = f"""
+:root {{
+  --nf-ground: {GROUND}; --nf-card: {CARD}; --nf-ink: {INK}; --nf-ink-hover: {INK_HOVER};
+  --nf-soft: {SOFT}; --nf-line: {LINE}; --nf-ring: {RING}; --nf-dash: {DASH};
+  --nf-map: {MAP}; --nf-sun-hover: {SUN_HOVER}; --nf-focus: var(--nf-ink);
+  --nf-orange: {ORANGE}; --nf-orange-tint: {ORANGE_TINT}; --nf-orange-deep: {ORANGE_DEEP};
+  --nf-green: {GREEN}; --nf-green-tint: {GREEN_TINT}; --nf-green-deep: {GREEN_DEEP};
+  --nf-blue: {BLUE}; --nf-blue-tint: {BLUE_TINT}; --nf-blue-deep: {BLUE_DEEP};
+  --nf-pink: {PINK}; --nf-pink-tint: {PINK_TINT}; --nf-pink-deep: {PINK_DEEP};
+  --nf-sun: {SUN}; --nf-sun-tint: {SUN_TINT}; --nf-sun-deep: {SUN_DEEP};
+  --nf-radius: 20px;
+  --nf-shadow: 0 10px 18px -16px rgba(29, 36, 51, .6);
+  --nf-stuck: 0 1px 1.5px rgba(29, 36, 51, .28), 0 3px 6px -3px rgba(29, 36, 51, .38);
+  --nf-font: Gabarito, system-ui, sans-serif;
+  --nf-hand: 'Shantell Sans', Gabarito, system-ui, sans-serif;
+  --nf-hand-s: 20px; --nf-hand-m: 28px; --nf-hand-l: 36px; --nf-hand-xl: 46px;
+  --nf-ease: cubic-bezier(.16, 1, .3, 1);
+}}
+"""
 
-def apply_theme(background: str = PAPER) -> None:
+# Nieuw, 1:1 uit het prototype
+NEW = """
+.nf-c-orange { --c: var(--nf-orange); --tint: var(--nf-orange-tint); --deep: var(--nf-orange-deep); }
+.nf-c-green  { --c: var(--nf-green);  --tint: var(--nf-green-tint);  --deep: var(--nf-green-deep); }
+.nf-c-blue   { --c: var(--nf-blue);   --tint: var(--nf-blue-tint);   --deep: var(--nf-blue-deep); }
+.nf-c-pink   { --c: var(--nf-pink);   --tint: var(--nf-pink-tint);   --deep: var(--nf-pink-deep); }
+.nf-c-sun    { --c: var(--nf-sun);    --tint: var(--nf-sun-tint);    --deep: var(--nf-sun-deep); }
+
+html { background: var(--nf-ground); }
+body { font: 500 17px/1.4 var(--nf-font); color: var(--nf-ink); -webkit-font-smoothing: antialiased; }
+.nicegui-content { padding: 0; }
+::selection { background: var(--nf-sun); color: var(--nf-ink); }
+:focus-visible { outline: 3px solid var(--nf-focus); outline-offset: 3px; }
+
+.nf-frame {
+  width: 100%; max-width: 430px; min-height: 100dvh; margin: 0 auto;
+  padding: 28px 24px 30px; box-sizing: border-box; gap: 20px;
+}
+.nf-brand { font-size: 24px; font-weight: 800; letter-spacing: -0.01em; }
+.nf-label { font-size: 15px; color: var(--nf-soft); }
+.nf-steps { display: flex; align-items: center; gap: 8px; }
+.nf-step { width: 14px; height: 14px; border-radius: 50%; border: 2.5px solid var(--nf-ring); }
+.nf-step.is-done { background: var(--nf-sun); border-color: var(--nf-sun-deep); }
+.nf-step.is-now { width: 20px; height: 20px; border-width: 3.5px; background: var(--nf-sun); border-color: var(--nf-ink); }
+.nf-chip {
+  display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px 7px 10px;
+  background: var(--nf-card); border: 1.5px solid var(--nf-line); border-radius: 999px;
+  font-size: 15px; color: var(--nf-soft);
+}
+
+.nf-sticker {
+  --r: 8deg;
+  display: grid; place-items: center; align-content: center; text-align: center; flex: none;
+  width: var(--d, 76px); height: var(--d, 76px); padding: max(8px, calc(var(--d, 76px) * .06));
+  border-radius: 50%; background: var(--c, var(--nf-sun));
+  color: var(--nf-ink); font-family: var(--nf-hand); font-weight: 700; line-height: 1;
+  transform: rotate(var(--r)); box-shadow: var(--nf-stuck);
+}
+.nf-land { animation: nf-stick .6s var(--nf-ease); }
+@keyframes nf-stick {
+  0% { transform: rotate(calc(var(--r) - 14deg)) scale(1.3); }
+  62% { transform: rotate(calc(var(--r) + 2deg)) scale(.965); }
+  100% { transform: rotate(var(--r)) scale(1); }
+}
+.nf-bump { animation: nf-bump .32s var(--nf-ease); }
+@keyframes nf-bump {
+  from { transform: rotate(var(--r)) scale(1.07); }
+  to { transform: rotate(var(--r)) scale(1); }
+}
+"""
+
+# Oude klassen, zelfde naam, nieuwe look. Elk scherm-PR haalt weg wat het niet meer gebruikt.
+OLD = """
+.nf-mono { font-size: 15px; color: var(--nf-soft); }
+.nf-h1 { margin: 0; font-size: clamp(38px, 11.8vw, 46px); line-height: 1.02; font-weight: 800;
+  letter-spacing: -0.02em; text-wrap: balance; }
+.nf-display { font-size: clamp(46px, 14.4vw, 56px); line-height: .98; letter-spacing: -0.025em; }
+.nf-mark { background: var(--nf-sun); color: var(--nf-ink); padding: 0 6px; border-radius: 8px; }
+.nf-lead { font-size: 18px; line-height: 1.4; color: var(--nf-soft); }
+.nf-body { font-size: 15px; line-height: 1.45; }
+.nf-big { font-size: 44px; font-weight: 800; letter-spacing: -0.02em; line-height: 1; }
+
+.nf-btn {
+  min-height: 58px; padding: 0 28px; border-radius: 999px; border: 2px solid var(--nf-ink);
+  font-size: 18px; font-weight: 700; transition: transform .18s var(--nf-ease), background-color .18s;
+}
+.nf-btn:active { transform: scale(.97); }
+.nf-btn-sm { min-height: 50px; font-size: 17px; }
+.nf-dark { background: var(--nf-ink); color: #fff; }
+.nf-dark:hover { background: var(--nf-ink-hover); }
+.nf-yellow { background: var(--nf-sun); color: var(--nf-ink); border-color: var(--nf-sun-deep); }
+.nf-yellow:hover { background: var(--nf-sun-hover); }
+.nf-choice { background: var(--nf-card); color: var(--nf-ink); border-color: var(--nf-card);
+  border-radius: var(--nf-radius); box-shadow: var(--nf-shadow); font-weight: 600; }
+.nf-choice:hover { border-color: var(--nf-line); }
+.nf-choice.nf-selected { background: var(--nf-sun-tint); border-color: var(--nf-sun-deep); }
+.nf-back { color: var(--nf-soft); font-size: 17px; text-decoration: none; padding: 12px 0; }
+.nf-back:hover { color: var(--nf-ink); }
+
+.nf-tip { padding: 14px 16px; border: 1.5px dashed var(--nf-dash); border-radius: 18px;
+  font-size: 15px; color: var(--nf-soft); }
+.nf-row { width: 100%; min-height: 60px; padding: 10px 16px; border-radius: var(--nf-radius);
+  background: var(--nf-card); box-shadow: var(--nf-shadow); }
+.nf-row-lenen { background: var(--nf-green-tint); }
+.nf-row-huren { background: var(--nf-blue-tint); }
+.nf-row-tweedehands { background: var(--nf-pink-tint); }
+.nf-bar { height: 6px; border-radius: 3px; }
+.nf-mic { width: 56px; height: 56px; background: none; color: var(--nf-soft);
+  border: 2.5px dashed var(--nf-ring); font-size: 20px; }
+
+.nf-map { position: relative; overflow: hidden; width: 100%; height: 228px;
+  border-radius: var(--nf-radius); background: var(--nf-map); }
+.nf-map-me { position: absolute; left: 48%; top: 42%; width: 22px; height: 22px; border-radius: 50%;
+  background: var(--nf-ink); border: 4px solid var(--nf-sun); }
+.nf-pin { position: absolute; width: 38px; height: 38px; border-radius: 50%; display: grid;
+  place-items: center; font: 700 19px/1 var(--nf-hand); box-shadow: var(--nf-stuck); }
+.nf-pin-lenen { background: var(--nf-green); }
+.nf-pin-huren { background: var(--nf-blue); }
+.nf-pin-tweedehands { background: var(--nf-pink); }
+.nf-map-note { position: absolute; right: 10px; bottom: 10px; padding: 4px 10px; border-radius: 999px;
+  background: rgba(255, 255, 255, .92); font-size: 14px; color: var(--nf-soft); }
+
+.nf-card-line { background: var(--nf-card); border: 0; border-radius: var(--nf-radius);
+  box-shadow: var(--nf-shadow); }
+.nf-card-dark { background: var(--nf-ink); color: #fff; border-radius: var(--nf-radius); padding: 18px 20px; }
+.nf-compare { opacity: 0.85; }
+.nf-compare-win { font-size: 18px; font-weight: 800; color: var(--nf-green); }
+
+.nf-muted { color: var(--nf-soft); }
+.nf-faint { color: var(--nf-dash); }
+.nf-soft { color: var(--nf-line); }
+.nf-on-dark { color: #fff; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+"""
+
+CSS = FONT_FACES + TOKENS + NEW + OLD
+
+
+def apply_theme(background: str = GROUND) -> None:
     """Lettertypes, CSS en achtergrondkleur voor de huidige pagina."""
-    ui.add_head_html(f'<link rel="stylesheet" href="{FONTS}">')
     ui.add_css(CSS)
     ui.query("body").style(f"background: {background}")
