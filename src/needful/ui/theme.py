@@ -208,24 +208,28 @@ OLD = """
   font-size: 15px; color: var(--nf-soft); }
 .nf-row { width: 100%; min-height: 60px; padding: 10px 16px; border-radius: var(--nf-radius);
   background: var(--nf-card); box-shadow: var(--nf-shadow); }
-.nf-row-lenen { background: var(--nf-green-tint); }
-.nf-row-huren { background: var(--nf-blue-tint); }
-.nf-row-tweedehands { background: var(--nf-pink-tint); }
 .nf-bar { height: 6px; border-radius: 3px; }
 .nf-mic { width: 56px; height: 56px; background: none; color: var(--nf-soft);
   border: 2.5px dashed var(--nf-ring); font-size: 20px; }
 
+/* Vraag 3: kaart en lijst. Elke plaats is een sticker in de kleur van wat je er kan doen */
 .nf-map { position: relative; overflow: hidden; width: 100%; height: 228px;
   border-radius: var(--nf-radius); background: var(--nf-map); }
-.nf-map-me { position: absolute; left: 48%; top: 42%; width: 22px; height: 22px; border-radius: 50%;
-  background: var(--nf-ink); border: 4px solid var(--nf-sun); }
-.nf-pin { position: absolute; width: 38px; height: 38px; border-radius: 50%; display: grid;
-  place-items: center; font: 700 19px/1 var(--nf-hand); box-shadow: var(--nf-stuck); }
-.nf-pin-lenen { background: var(--nf-green); }
-.nf-pin-huren { background: var(--nf-blue); }
-.nf-pin-tweedehands { background: var(--nf-pink); }
+.nf-map-example { background: var(--nf-map) url(/static/img/map-example.svg) center / cover no-repeat; }
+.nf-you { position: absolute; left: 50%; top: 52%; width: 22px; height: 22px; border-radius: 50%;
+  background: var(--nf-ink); border: 4px solid var(--nf-sun); transform: translate(-50%, -50%); }
+.nf-pin { display: grid; place-items: center; flex: none; width: 38px; height: 38px; border-radius: 50%;
+  background: var(--c); font: 700 19px/1 var(--nf-hand); box-shadow: var(--nf-stuck); }
+.nf-map .nf-pin { position: absolute; transform: translate(-50%, -50%) rotate(var(--r, 0deg)); }
 .nf-map-note { position: absolute; right: 10px; bottom: 10px; padding: 4px 10px; border-radius: 999px;
   background: rgba(255, 255, 255, .92); font-size: 14px; color: var(--nf-soft); }
+.nf-rows { display: grid; gap: 10px; width: 100%; }
+.nf-place { display: flex; align-items: center; gap: 14px; flex-wrap: nowrap; min-height: 68px;
+  padding: 10px 16px 10px 14px; background: var(--nf-card); border-radius: var(--nf-radius); box-shadow: var(--nf-shadow); }
+.nf-place-name { font-size: 17px; font-weight: 700; }
+.nf-place-kind { font-size: 15px; color: var(--nf-soft); }
+.nf-price { margin-left: auto; font-size: 20px; font-weight: 800; white-space: nowrap;
+  font-variant-numeric: tabular-nums; text-align: right; }
 
 .nf-card-line { background: var(--nf-card); border: 0; border-radius: var(--nf-radius);
   box-shadow: var(--nf-shadow); }
