@@ -34,7 +34,6 @@ PAPER = GROUND  # weg in PR advies
 YELLOW = SUN  # weg in PR start/advies
 MUTED = SOFT
 TIP = SUN_TINT
-FAINT = DASH
 MINT = GREEN
 ROSE = PINK
 
@@ -201,9 +200,6 @@ OLD = """
 .nf-compare-win { font-size: 18px; font-weight: 800; color: var(--nf-green); }
 
 .nf-muted { color: var(--nf-soft); }
-.nf-faint { color: var(--nf-dash); }
-.nf-soft { color: var(--nf-line); }
-.nf-on-dark { color: #fff; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
