@@ -37,11 +37,20 @@ def header(step: int) -> None:
     ui.label(f"VRAAG {step}/{QUESTIONS}").classes("nf-label")
 
 
-def sticker(text: str, colour: str = "sun", size: int = 76) -> ui.label:
-    """Ronde prijssticker met handgeschreven cijfers. colour: een rol uit STICKER_COLOURS."""
+def sticker(
+    text: str, colour: str = "sun", note: str | None = None, size: int | None = None
+) -> ui.label:
+    """Ronde prijssticker met handgeschreven cijfers. colour: een rol uit STICKER_COLOURS.
+    note: kleine tekst onder het getal. size: diameter in px; zonder size beslist de CSS."""
     if colour not in STICKER_COLOURS:
         raise ValueError(f"onbekende stickerkleur: {colour}")
-    return ui.label(text).classes(f"nf-sticker nf-land nf-c-{colour}").style(f"--d: {size}px")
+    label = ui.label(text).classes(f"nf-sticker nf-land nf-c-{colour}").mark("sticker")
+    if size is not None:
+        label.style(f"--d: {size}px")
+    if note:
+        with label:
+            ui.label(note).classes("nf-sticker-note")
+    return label
 
 
 def button(text: str, on_click: Callable[[], None], style: str = "nf-dark") -> ui.button:
