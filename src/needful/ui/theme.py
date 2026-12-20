@@ -143,8 +143,8 @@ body { font: 500 17px/1.4 var(--nf-font); color: var(--nf-ink); -webkit-font-smo
 .nf-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .nf-head { position: relative; width: 100%; }
 .nf-chip::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--nf-orange); }
-.nf-context { max-width: calc(100% - 100px); margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.nf-sticker-step { position: absolute; top: 48px; right: 2px; --d: 76px; --r: 9deg; font-size: var(--nf-hand-m); }
+.nf-context { max-width: calc(100% - 100px); margin-top: 18px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nf-sticker-step { position: absolute; top: 46px; right: 2px; --d: 76px; --r: 9deg; font-size: var(--nf-hand-m); }
 
 /* Antwoorden: één bolletje per antwoord, gevuld = gekozen */
 .nf-answer {
@@ -160,7 +160,7 @@ body { font: 500 17px/1.4 var(--nf-font); color: var(--nf-ink); -webkit-font-smo
   border: 3px solid var(--c); box-shadow: 0 0 0 1.5px var(--deep); font-size: 16px; line-height: 1;
 }
 .nf-answer .nf-dot { order: -1; }
-.nf-answer .q-btn__content { gap: 14px; flex-wrap: nowrap; }
+.nf-answer .q-btn__content { gap: 14px; flex-wrap: nowrap; justify-content: flex-start; }
 .nf-answer.is-chosen { background: var(--tint); border-color: var(--deep); }
 .nf-answer.is-chosen .nf-dot { background: var(--c); }
 .nf-answer.is-chosen .nf-dot::after { content: "✓"; font-weight: 800; color: var(--nf-ink); animation: nf-stamp .3s var(--nf-ease); }
@@ -172,6 +172,7 @@ OLD = """
 .nf-mono { font-size: 15px; color: var(--nf-soft); }
 .nf-h1 { margin: 0; font-size: clamp(38px, 11.8vw, 46px); line-height: 1.02; font-weight: 800;
   letter-spacing: -0.02em; text-wrap: balance; }
+.nf-h1-narrow { max-width: 300px; }
 .nf-display { font-size: clamp(46px, 14.4vw, 56px); line-height: .98; letter-spacing: -0.025em; }
 .nf-mark { background: var(--nf-sun); color: var(--nf-ink); padding: 0 6px; border-radius: 8px; }
 .nf-lead { font-size: 18px; line-height: 1.4; color: var(--nf-soft); }
