@@ -5,34 +5,43 @@ from collections.abc import Callable
 
 from nicegui import ui
 
-from needful.ui.theme import GOLD, INK, LINE, PAPER, apply_theme
+from needful.ui.theme import GROUND, apply_theme
 
 log = logging.getLogger(__name__)
 
 QUESTIONS = 4
+STICKER_COLOURS = ("orange", "green", "blue", "pink", "sun")
 
 
-def screen(name: str, background: str = PAPER) -> ui.column:
+def screen(name: str, background: str = GROUND) -> ui.column:
     """Thema toepassen, het bezoek loggen en de smalle kolom maken voor het scherm."""
     log.info("scherm geopend: %s", name)
     apply_theme(background)
     return ui.column().classes("nf-frame")
 
 
-def logo(dot: str = GOLD) -> None:
-    ui.html(f'needful<span style="color: {dot}">.</span>').classes("text-xl font-bold")
+def logo(dot: str | None = None) -> None:
+    """Enkel de naam: 'needful' ligt vast, het puntje niet.
+    dot wordt genegeerd; weg zodra start en advies omgezet zijn."""
+    ui.label("needful").classes("nf-brand")
 
 
 def header(step: int) -> None:
-    """Logo, 'VRAAG n/4' en de voortgangsbalk."""
+    """Naam en stapbolletjes; 'VRAAG n/4' blijft als tekst (schermlezers en tests)."""
     with ui.row().classes("w-full justify-between items-center"):
         logo()
-        ui.label(f"VRAAG {step}/{QUESTIONS}").classes("nf-mono nf-muted")
-    with ui.grid(columns=QUESTIONS).classes("w-full gap-1.5"):
-        for i in range(1, QUESTIONS + 1):
-            # Kleur hangt af van de stap, dus die blijft inline (maar wel als constante)
-            color = INK if i <= step else LINE
-            ui.element("div").classes("nf-bar").style(f"background: {color}")
+        with ui.row().classes("nf-steps"):
+            for i in range(1, QUESTIONS + 1):
+                state = "done" if i < step else "now" if i == step else "todo"
+                ui.element("div").classes(f"nf-step is-{state}").mark(f"step-{state}")
+    ui.label(f"VRAAG {step}/{QUESTIONS}").classes("nf-label")
+
+
+def sticker(text: str, colour: str = "sun", size: int = 76) -> ui.label:
+    """Ronde prijssticker met handgeschreven cijfers. colour: een rol uit STICKER_COLOURS."""
+    if colour not in STICKER_COLOURS:
+        raise ValueError(f"onbekende stickerkleur: {colour}")
+    return ui.label(text).classes(f"nf-sticker nf-land nf-c-{colour}").style(f"--d: {size}px")
 
 
 def button(text: str, on_click: Callable[[], None], style: str = "nf-dark") -> ui.button:
