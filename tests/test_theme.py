@@ -10,9 +10,11 @@ Regels uit de spec:
 from pathlib import Path
 
 import pytest
+from nicegui import ui
 from nicegui.testing import User
 
 from needful.ui import theme
+from needful.ui.components import sticker
 
 FONTS = Path(theme.__file__).parent / "static" / "fonts"
 FONT_FILES = ["Gabarito-Variable.woff2", "ShantellSans-Bold.woff2", "OFL.txt"]
@@ -65,3 +67,21 @@ async def test_question_header_shows_done_now_and_todo_dots(user: User) -> None:
     assert len(user.find(marker="step-done").elements) == 1
     assert len(user.find(marker="step-now").elements) == 1
     assert len(user.find(marker="step-todo").elements) == 2
+
+
+async def test_sticker_wears_the_colour_of_its_role(user: User) -> None:
+    """Oranje = kopen: de sticker krijgt de kleurrol, en landt met een animatie."""
+
+    @ui.page("/test-sticker")
+    def page() -> None:
+        sticker("€12", "orange")
+
+    await user.open("/test-sticker")
+    (label,) = user.find(content="€12").elements
+    assert {"nf-sticker", "nf-c-orange", "nf-land"} <= set(label.classes)
+
+
+def test_sticker_refuses_a_colour_without_a_role() -> None:
+    """Een tikfout mag geen stille gele sticker geven."""
+    with pytest.raises(ValueError, match="organe"):
+        sticker("€12", "organe")
