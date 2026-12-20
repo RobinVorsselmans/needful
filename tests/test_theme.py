@@ -2,7 +2,6 @@
 
 Regels uit de spec:
 - de kleuren zijn die van het prototype (.design/prototype/needful.css)
-- de oude namen bestaan nog tot hun scherm-PR, zodat geen scherm breekt
 - de lettertypes zitten in het project en worden geserveerd (offline/PWA)
 - de kop van een vraag toont bolletjes: gedaan, nu, nog te doen
 """
@@ -38,14 +37,6 @@ FONT_FILES = ["Gabarito-Variable.woff2", "ShantellSans-Bold.woff2", "OFL.txt"]
 )
 def test_colours_are_the_prototype_tokens(name: str, value: str) -> None:
     assert getattr(theme, name) == value
-
-
-@pytest.mark.parametrize(
-    ("old", "new"), [("PAPER", "GROUND"), ("YELLOW", "SUN"), ("MUTED", "SOFT")]
-)
-def test_old_names_still_point_to_the_new_colours(old: str, new: str) -> None:
-    """Schermen die nog niet omgezet zijn, blijven werken."""
-    assert getattr(theme, old) == getattr(theme, new)
 
 
 @pytest.mark.parametrize("file", FONT_FILES)
