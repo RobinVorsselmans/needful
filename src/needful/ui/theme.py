@@ -159,6 +159,8 @@ body { font: 500 17px/1.4 var(--nf-font); color: var(--nf-ink); -webkit-font-smo
   display: grid; place-items: center; flex: none; width: 30px; height: 30px; border-radius: 50%;
   border: 3px solid var(--c); box-shadow: 0 0 0 1.5px var(--deep); font-size: 16px; line-height: 1;
 }
+.nf-answer .nf-dot { order: -1; }
+.nf-answer .q-btn__content { gap: 14px; flex-wrap: nowrap; }
 .nf-answer.is-chosen { background: var(--tint); border-color: var(--deep); }
 .nf-answer.is-chosen .nf-dot { background: var(--c); }
 .nf-answer.is-chosen .nf-dot::after { content: "✓"; font-weight: 800; color: var(--nf-ink); animation: nf-stamp .3s var(--nf-ease); }
