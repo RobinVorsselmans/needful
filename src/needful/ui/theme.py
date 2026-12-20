@@ -140,6 +140,29 @@ body { font: 500 17px/1.4 var(--nf-font); color: var(--nf-ink); -webkit-font-smo
   content: ""; width: 18px; height: 18px; border-radius: 50%; background: var(--nf-sun)
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231D2433' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4L18 8'/%3E%3C/svg%3E") center / 12px no-repeat;
 }
+.nf-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.nf-head { position: relative; width: 100%; }
+.nf-chip::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--nf-orange); }
+.nf-context { max-width: calc(100% - 100px); margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nf-sticker-step { position: absolute; top: 48px; right: 2px; --d: 76px; --r: 9deg; font-size: var(--nf-hand-m); }
+
+/* Antwoorden: één bolletje per antwoord, gevuld = gekozen */
+.nf-answer {
+  width: 100%; min-height: 68px; padding: 10px 18px; gap: 14px; justify-content: flex-start;
+  background: var(--nf-card); color: var(--nf-ink); border: 2px solid transparent;
+  border-radius: var(--nf-radius); box-shadow: var(--nf-shadow); font-size: 18px; font-weight: 600;
+  text-align: left; transition: background-color .18s var(--nf-ease), border-color .18s var(--nf-ease);
+}
+.nf-answer:hover { border-color: var(--nf-line); }
+.nf-answer:active { transform: scale(.985); }
+.nf-dot {
+  display: grid; place-items: center; flex: none; width: 30px; height: 30px; border-radius: 50%;
+  border: 3px solid var(--c); box-shadow: 0 0 0 1.5px var(--deep); font-size: 16px; line-height: 1;
+}
+.nf-answer.is-chosen { background: var(--tint); border-color: var(--deep); }
+.nf-answer.is-chosen .nf-dot { background: var(--c); }
+.nf-answer.is-chosen .nf-dot::after { content: "✓"; font-weight: 800; color: var(--nf-ink); animation: nf-stamp .3s var(--nf-ease); }
+@keyframes nf-stamp { from { transform: scale(1.8); } to { transform: scale(1); } }
 """
 
 # Oude klassen, zelfde naam, nieuwe look. Elk scherm-PR haalt weg wat het niet meer gebruikt.
