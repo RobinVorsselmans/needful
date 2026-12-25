@@ -86,6 +86,9 @@ async def ask[T: BaseModel](system: str, prompt: str, answer: type[T]) -> T | No
     except (httpx.HTTPError, ValueError) as error:
         log.warning("LLM-vraag mislukt (%s): %r", settings.openrouter_model, error)
         return None
+    if not isinstance(data, dict):
+        log.warning("LLM-antwoord is geen JSON-object (%s): %r", settings.openrouter_model, data)
+        return None
     # usage = tokens en kost: de basis voor de admin-module later
     log.info(
         "LLM %s: %.1f s, gebruik %s",

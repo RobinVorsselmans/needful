@@ -119,3 +119,11 @@ async def test_error_body_of_a_failed_request_is_logged(server, caplog):
     server.reply = httpx.Response(502, json={"error": {"message": "at capacity"}})
     assert await llm.ask("systeem", "vraag", Answer) is None
     assert "at capacity" in caplog.text
+
+
+@pytest.mark.parametrize("body", [b"[]", b'"ok"', b"42", b"null"])
+async def test_json_that_is_no_object_gives_none(server, caplog, body):
+    # issue #10: 200 met JSON die geen object is, gaf een AttributeError tot in het scherm
+    server.reply = httpx.Response(200, content=body, headers={"content-type": "application/json"})
+    assert await llm.ask("systeem", "vraag", Answer) is None
+    assert "geen JSON-object" in caplog.text
