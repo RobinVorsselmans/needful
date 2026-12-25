@@ -119,3 +119,48 @@ async def test_error_body_of_a_failed_request_is_logged(server, caplog):
     server.reply = httpx.Response(502, json={"error": {"message": "at capacity"}})
     assert await llm.ask("systeem", "vraag", Answer) is None
     assert "at capacity" in caplog.text
+
+
+@pytest.mark.parametrize("body", [b"[]", b'"ok"', b"42", b"null"])
+async def test_json_that_is_no_object_gives_none(server, caplog, body):
+    # issue #10: 200 met JSON die geen object is, gaf een AttributeError tot in het scherm
+    server.reply = httpx.Response(200, content=body, headers={"content-type": "application/json"})
+    assert await llm.ask("systeem", "vraag", Answer) is None
+    assert "geen JSON-object" in caplog.text
+
+
+class Loose(BaseModel):
+    """Zonder extra="forbid": OpenRouter weigert dat schema in strict mode."""
+
+    product: str
+
+
+class Inner(BaseModel):
+    name: str
+
+
+class LooseInside(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    parts: list[Inner]  # het geneste model mist extra="forbid"
+
+
+@pytest.mark.parametrize("model", [Loose, LooseInside])
+async def test_model_without_extra_forbid_is_refused(model):
+    # issue #11: zonder additionalProperties: false geeft strict mode een 400, en dus stil None.
+    # Daarom een fout bij het ontwikkelen, ook zonder sleutel, in plaats van None in productie.
+    with pytest.raises(TypeError, match='extra="forbid"'):
+        await llm.ask("systeem", "vraag", model)
+
+
+async def test_strict_model_with_nested_strict_models_is_accepted(server):
+    class Part(BaseModel):
+        model_config = ConfigDict(extra="forbid")
+        name: str
+
+    class Whole(BaseModel):
+        model_config = ConfigDict(extra="forbid")
+        parts: list[Part]
+
+    server.reply = httpx.Response(200, json=openrouter('{"parts": [{"name": "kop"}]}'))
+    assert await llm.ask("systeem", "vraag", Whole) == Whole(parts=[Part(name="kop")])
