@@ -45,8 +45,37 @@ def safe_json(response: httpx.Response) -> Any:
         return None
 
 
+def loose_objects(schema: Any, path: str = "") -> list[str]:
+    """Waar in het schema een object staat dat extra velden toelaat (strict mode weigert dat)."""
+    found = []
+    if isinstance(schema, dict):
+        if schema.get("type") == "object" and schema.get("additionalProperties") is not False:
+            found.append(schema.get("title") or path or "het antwoord")
+        for key, value in schema.items():
+            found += loose_objects(value, f"{path}/{key}")
+    elif isinstance(schema, list):
+        for index, value in enumerate(schema):
+            found += loose_objects(value, f"{path}/{index}")
+    return found
+
+
+def strict_schema(answer: type[BaseModel]) -> dict[str, Any]:
+    """Het JSON-schema voor strict mode. Elk model, ook een genest, moet extra="forbid" hebben:
+    anders weigert OpenRouter het schema (400) en zou ask() altijd stil None geven."""
+    schema = answer.model_json_schema()
+    if loose := loose_objects(schema):
+        raise TypeError(
+            f'{answer.__name__}: zet model_config = ConfigDict(extra="forbid") op {", ".join(loose)}'
+        )
+    return schema
+
+
 async def ask[T: BaseModel](system: str, prompt: str, answer: type[T]) -> T | None:
-    """Stel de vraag; het antwoord moet de vorm van `answer` hebben, anders None."""
+    """Stel de vraag; het antwoord moet de vorm van `answer` hebben, anders None.
+
+    `answer` moet strikt zijn (extra="forbid", ook in geneste modellen), anders TypeError:
+    dat is een fout in de code, geen probleem met het LLM."""
+    schema = strict_schema(answer)
     settings = Settings()
     if not settings.openrouter_api_key:
         log.info("geen OPENROUTER_API_KEY, LLM overgeslagen")
@@ -63,7 +92,7 @@ async def ask[T: BaseModel](system: str, prompt: str, answer: type[T]) -> T | No
             "json_schema": {
                 "name": answer.__name__,
                 "strict": True,
-                "schema": answer.model_json_schema(),
+                "schema": schema,
             },
         },
         # enkel providers die response_format echt ondersteunen
