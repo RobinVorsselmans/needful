@@ -1,0 +1,41 @@
+# Controle bij elke pull request en elke push naar develop of main: dezelfde twee commando's
+# als in CONTRIBUTING.md ("Voor je pusht"). Rood = er is iets stuk, nog voor iemand reviewt.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [develop, main]
+
+# Een nieuwe push op dezelfde branch stopt de run die nog bezig is
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          # dezelfde versie als in de README; uv.lock bepaalt de pakketten
+          python-version: "3.12"
+          enable-cache: true
+
+      - name: Pakketten installeren
+        run: uv sync --extra dev --locked
+
+      - name: Ruff
+        run: uv run ruff check .
+
+      - name: Tests
+        run: uv run pytest
+        env:
+          # tests praten nooit met het echte LLM (zie tests/conftest.py)
+          OPENROUTER_API_KEY: ""
