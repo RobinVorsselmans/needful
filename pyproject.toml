@@ -32,6 +32,11 @@ build-backend = "setuptools.build_meta"
 [tool.setuptools.packages.find]
 where = ["src"]
 
+# Niet-Python-bestanden (lettertypes, afbeeldingen) mee installeren: zonder deze regel neemt
+# een gewone `pip install .` enkel .py-bestanden mee en ontbreekt /static in de app.
+[tool.setuptools.package-data]
+needful = ["ui/static/**/*"]
+
 [tool.ruff]
 line-length = 100
 target-version = "py312"
